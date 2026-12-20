@@ -16,27 +16,27 @@ export const CONFIG = {
     anpfiff: "2026-12-31T18:00:00+01:00",
     abpfiff: "2027-01-01T00:00:00+01:00",
     anpfiffLabel: "18:00 Uhr",
-    address: "TODO: Musterstraße 12, 12345 Musterstadt",
-    mapsQuery: "TODO: Musterstraße 12, 12345 Musterstadt",
-    hosts: ["TODO: Gastgeberin Gisela", "TODO: Gastgeber Günther"],
+    address: "Meisenweg 20, 75245 Neulingen",
+    mapsQuery: "Meisenweg 20, 75245 Neulingen",
+    hosts: ["Gastgeberin Tanja", "Gastgeber Enzo"],
     welcomeText:
-      "TODO: Schön, dass ihr da seid! Heute Abend zählt nur eins: Sportsgeist, gute Laune und ein legendärer Jahreswechsel.",
+      "Schön, dass ihr da seid! Heute Abend zählt nur eins: Sportsgeist, gute Laune und ein legendärer Jahreswechsel.",
     dressCode:
       "Komm als Sportler:in. Jede Sportart ist erlaubt, nur Golf und Fußball nicht!",
     infoText:
-      "TODO: Parkplätze gibt es vor dem Haus. Jacken und Sportsachen könnt ihr direkt im Flur ablegen."
+      "Parkplätze gibt es vor dem Haus. Jacken und Sportsachen könnt ihr direkt im Flur ablegen."
   },
 
   // 8 guests total (including the two hosts)
   guests: [
-    { id: "g1", name: "TODO: Gisela", jerseyNumber: 1, block: "A", reihe: 1, platz: 1 },
-    { id: "g2", name: "TODO: Günther", jerseyNumber: 2, block: "A", reihe: 1, platz: 2 },
-    { id: "g3", name: "TODO: Sabine", jerseyNumber: 7, block: "A", reihe: 2, platz: 3 },
-    { id: "g4", name: "TODO: Stefan", jerseyNumber: 9, block: "A", reihe: 2, platz: 4 },
-    { id: "g5", name: "TODO: Petra", jerseyNumber: 10, block: "B", reihe: 1, platz: 5 },
-    { id: "g6", name: "TODO: Peter", jerseyNumber: 11, block: "B", reihe: 1, platz: 6 },
-    { id: "g7", name: "TODO: Monika", jerseyNumber: 14, block: "B", reihe: 2, platz: 7 },
-    { id: "g8", name: "TODO: Michael", jerseyNumber: 23, block: "B", reihe: 2, platz: 8 }
+    { id: "g1", name: "Tanja", jerseyNumber: 1, block: "Esszimmer", reihe: 1, platz: 1 },
+    { id: "g2", name: "Enzo", jerseyNumber: 2, block: "Esszimmer", reihe: 1, platz: 2 },
+    { id: "g3", name: "Sylvia", jerseyNumber: 7, block: "Esszimmer", reihe: 2, platz: 3 },
+    { id: "g4", name: "Jan", jerseyNumber: 9, block: "Esszimmer", reihe: 2, platz: 4 },
+    { id: "g5", name: "Gabi", jerseyNumber: 10, block: "Esszimmer", reihe: 1, platz: 5 },
+    { id: "g6", name: "Frank", jerseyNumber: 11, block: "Esszimmer", reihe: 1, platz: 6 },
+    { id: "g7", name: "Uwe", jerseyNumber: 14, block: "Esszimmer", reihe: 2, platz: 7 },
+    { id: "g8", name: "Silvia", jerseyNumber: 23, block: "Esszimmer", reihe: 2, platz: 8 }
   ],
 
   // Doubles teams (the 4 couples)
