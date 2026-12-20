@@ -1,0 +1,30 @@
+{
+  "name": "SILVESTER-POKAL · DAS FINALE 2026",
+  "short_name": "Silvester-Pokal",
+  "description": "Digitales Stadion-Ticket und Spieltag-App für den Silvester-Pokal 2026.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#05070C",
+  "background_color": "#05070C",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Silvester-Pokal · Scoring Unit Tests</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #05070c;
+      color: #f8fafc;
+      padding: 24px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    h1 { color: #fae28c; }
+    .pass { color: #34d399; }
+    .fail { color: #ef233c; font-weight: 700; }
+    li { margin-bottom: 8px; }
+    .summary {
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #0c111d;
+      border: 1px solid rgba(226, 184, 66, 0.4);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <h1>Scoring Unit Tests (<code>js/scoring.js</code>)</h1>
+  <ul id="results"></ul>
+  <div id="summary" class="summary">Running…</div>
+
+  <script type="module">
+    import { computeTables, getPokalsieger, resolveOutcome } from "../js/scoring.js";
+
+    const listEl = document.getElementById("results");
+    const summaryEl = document.getElementById("summary");
+    let passed = 0;
+    let failed = 0;
+
+    function assert(condition, label) {
+      const li = document.createElement("li");
+      if (condition) {
+        passed++;
+        li.className = "pass";
+        li.textContent = `PASS: ${label}`;
+      } else {
+        failed++;
+        li.className = "fail";
+        li.textContent = `FAIL: ${label}`;
+      }
+      listEl.appendChild(li);
+    }
+
+    const baseConfig = {
+      guests: [
+        { id: "g1", name: "Alice", jerseyNumber: 1 },
+        { id: "g2", name: "Bob", jerseyNumber: 2 },
+        { id: "g3", name: "Cara", jerseyNumber: 3 },
+        { id: "g4", name: "Dan", jerseyNumber: 4 }
+      ],
+      teams: [
+        { id: "t1", name: "Team A", memberIds: ["g1", "g2"] },
+        { id: "t2", name: "Team B", memberIds: ["g3", "g4"] }
+      ],
+      games: [
+        { id: "doppel1", name: "Golf-Pong", mode: "doppel" },
+        { id: "einzel1", name: "Darts", mode: "einzel" }
+      ],
+      points: { win: 3, draw: 1, loss: 0 },
+      teamTableIncludesEinzel: true
+    };
+
+    // 1. Outcome resolution
+    assert(resolveOutcome({ scoreA: 3, scoreB: 1 }) === "A", "resolveOutcome: 3:1 -> A");
+    assert(resolveOutcome({ scoreA: 2, scoreB: 2 }) === "draw", "resolveOutcome: 2:2 -> draw");
+    assert(resolveOutcome({ scoreA: null, scoreB: null, outcome: "B" }) === "B", "resolveOutcome: explicit B without scores");
+
+    // 2. Win / draw / loss + Doppel propagation to both team members
+    {
+      const { teamsTable, einzelTable } = computeTables(baseConfig, [
+        { id: "r1", gameId: "doppel1", sideA: "t1", sideB: "t2", scoreA: 4, scoreB: 1 }
+      ]);
+      const t1 = teamsTable.find((r) => r.id === "t1");
+      const t2 = teamsTable.find((r) => r.id === "t2");
+      const g1 = einzelTable.find((r) => r.id === "g1");
+      const g2 = einzelTable.find((r) => r.id === "g2");
+      assert(t1.points === 3 && t2.points === 0, "Doppel win gives 3 pts to Team A, 0 to Team B");
+      assert(g1.points === 3 && g2.points === 3, "Doppel win gives 3 pts to both team members in Einzel-Tabelle");
+    }
+
+    // 3. Draw points
+    {
+      const { teamsTable } = computeTables(baseConfig, [
+        { id: "r2", gameId: "doppel1", sideA: "t1", sideB: "t2", scoreA: 2, scoreB: 2 }
+      ]);
+      assert(teamsTable[0].points === 1 && teamsTable[1].points === 1, "Draw gives 1 pt to each side");
+    }
+
+    // 4. Tie-break ordering: points -> goalDiff -> goalsFor -> name
+    {
+      const { teamsTable } = computeTables(baseConfig, [
+        { id: "r3", gameId: "doppel1", sideA: "t1", sideB: "t2", scoreA: 5, scoreB: 4 }, // t1 +1 diff, 5 gf
+        { id: "r4", gameId: "doppel1", sideA: "t2", sideB: "t1", scoreA: 3, scoreB: 0 }  // t2 +3 diff -> overall t2 +2, t1 -2
+      ]);
+      assert(teamsTable[0].id === "t2" && teamsTable[0].goalDiff === 2, "Tie-break sorts higher goalDiff first");
+
+      // Same points and same goalDiff, higher goalsFor wins
+      const { einzelTable } = computeTables(baseConfig, [
+        { id: "r5", gameId: "einzel1", sideA: "g1", sideB: "g3", scoreA: 4, scoreB: 2 }, // g1: 3pt, +2, 4gf
+        { id: "r6", gameId: "einzel1", sideA: "g2", sideB: "g4", scoreA: 2, scoreB: 0 }  // g2: 3pt, +2, 2gf
+      ]);
+      assert(einzelTable[0].id === "g1", "Tie-break sorts higher goalsFor when points & goalDiff match");
+    }
+
+    // 5. teamTableIncludesEinzel on vs off
+    {
+      const res = [{ id: "r7", gameId: "einzel1", sideA: "g1", sideB: "g3", scoreA: 2, scoreB: 0 }];
+      const onRes = computeTables({ ...baseConfig, teamTableIncludesEinzel: true }, res);
+      const offRes = computeTables({ ...baseConfig, teamTableIncludesEinzel: false }, res);
+      assert(
+        onRes.teamsTable.find((t) => t.id === "t1").points === 3,
+        "teamTableIncludesEinzel=true adds einzel points to team"
+      );
+      assert(
+        offRes.teamsTable.find((t) => t.id === "t1").points === 0,
+        "teamTableIncludesEinzel=false ignores einzel games in Teams-Tabelle"
+      );
+    }
+
+    // 6. Unknown IDs ignored gracefully
+    {
+      const { teamsTable, einzelTable } = computeTables(baseConfig, [
+        { id: "bad1", gameId: "deleted_game", sideA: "t1", sideB: "t2", scoreA: 1, scoreB: 0 },
+        { id: "bad2", gameId: "doppel1", sideA: "unknown_team", sideB: "t2", scoreA: 1, scoreB: 0 },
+        { id: "bad3", gameId: "einzel1", sideA: "g1", sideB: "unknown_guest", scoreA: 1, scoreB: 0 }
+      ]);
+      assert(
+        teamsTable.every((t) => t.played === 0) && einzelTable.every((g) => g.played === 0),
+        "Results referencing unknown games/teams/guests are ignored without crashing"
+      );
+    }
+
+    // 7. Pokalsieger tie detection
+    {
+      const { teamsTable } = computeTables(baseConfig, [
+        { id: "tie1", gameId: "doppel1", sideA: "t1", sideB: "t2", scoreA: 1, scoreB: 1 }
+      ]);
+      const winnerInfo = getPokalsieger(teamsTable);
+      assert(winnerInfo.isTie === true && winnerInfo.winners.length === 2, "getPokalsieger detects tied 1st place");
+    }
+
+    summaryEl.textContent = `${passed} passed, ${failed} failed`;
+    summaryEl.className = `summary ${failed === 0 ? "pass" : "fail"}`;
+  </script>
+</body>
+</html>
